@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>לוח זמנים למניין נץ - בית שמש</title>
+  <style>
+    /* =====================================================================
+       Theme Variables: Calm, high-contrast dark mode for dimly lit shul,
+       plus an optional soft light mode.
+       ===================================================================== */
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #172133;
+      --surface-active: #1b283f;
+      --border: #233046;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.14);
+      --accent-glow: rgba(251, 191, 36, 0.35);
+      --neitz-bg: rgba(251, 191, 36, 0.10);
+      --neitz-border: rgba(251, 191, 36, 0.55);
+      --badge-bg: #1e293b;
+      --badge-text: #fbbf24;
+      --passed-opacity: 0.42;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-active: #fffbeb;
+      --border: #dbe2ea;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-dim: #94a3b8;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.25);
+      --neitz-bg: rgba(245, 158, 11, 0.12);
+      --neitz-border: rgba(180, 83, 9, 0.55);
+      --badge-bg: #fef3c7;
+      --badge-text: #92400e;
+      --passed-opacity: 0.48;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =====================================================================
+       Base Reset & Mobile-First Layout
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 12px 14px 28px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    /* =====================================================================
+       Header & Control Bar
+       ===================================================================== */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 42px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Date navigation bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+    }
+
+    .nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .today-btn {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--neitz-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .today-btn:active {
+      transform: scale(0.95);
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 42px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Date navigation bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+    }
+
+    .nav-btn {
+      width: 46px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--border);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .date-select-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .date-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      text-align-last: center;
+      padding: 8px 24px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .date-select option {
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .date-chevron {
+      position: absolute;
+      left: 8px;
+      right: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-dim);
+      width: 16px;
+      height: 16px;
+    }
+
+    .fallback-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.8rem;
+      line-height: 1.35;
+      border: 1px solid var(--neitz-border);
+    }
+
+    .fallback-banner.show {
+      display: flex;
+    }
+
+    /* =====================================================================
+       Prominent Live Clock Card
+       ===================================================================== */
+    .clock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .clock-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .clock-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--font-mono);
+      line-height: 1;
+      color: #fbbf24;
+      direction: ltr;
+    }
+
+    .clock-hm {
+      font-size: clamp(2.9rem, 13vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fbbf24;
+    }
+
+    .clock-sec-wrap {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .clock-colon {
+      font-size: clamp(2.3rem, 10vw, 3.2rem);
+      font-weight: 600;
+      color: #fbbf24;
+      margin: 0 2px;
+    }
+
+    .clock-sec {
+      font-size: clamp(2.9rem, 13vw, 4.1rem);
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .clock-hm {
+      font-size: clamp(2.9rem, 13vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .clock-sec-wrap {
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .clock-colon {
+      font-size: clamp(2.3rem, 10vw, 3.2rem);
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 2px;
+    }
+
+    .clock-sec {
+      font-size: clamp(2.9rem, 13vw, 4.1rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .clock-ampm {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 6px;
+      font-family: var(--font-sans);
+    }
+
+    .clock-sub {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .bidi-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .next-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    /* =====================================================================
+       Schedule Controls & RTL Hebrew List
+       ===================================================================== */
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .schedule-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .mini-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .milestone.neitz {
+      background: var(--neitz-bg);
+      border-color: var(--neitz-border);
+      padding: 18px 16px;
+    }
+
+    .milestone.passed {
+      opacity: var(--passed-opacity);
+      background: var(--surface-elevated);
+      border-color: transparent;
+      filter: grayscale(1);
+    }
+
+    .milestone.passed .milestone-name,
+    .milestone.passed .milestone-time {
+      color: var(--text-dim);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .milestone.upcoming {
+      background: var(--surface-active);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 22px var(--accent-glow);
+      opacity: 1;
+    }
+
+    /* Gentle breathing pulse when within 10 seconds of a milestone */
+    @keyframes imminentBlink {
+      0%, 100% {
+        background-color: rgba(245, 158, 11, 0.14);
+        border-color: rgba(245, 158, 11, 0.65);
+        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 0 14px rgba(245, 158, 11, 0.18);
+      }
+      50% {
+        background-color: rgba(245, 158, 11, 0.24);
+        border-color: rgba(251, 191, 36, 0.95);
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 0 20px rgba(251, 191, 36, 0.3);
+      }
+    }
+
+    @keyframes imminentBadgeBlink {
+      0%, 100% {
+        background-color: rgba(245, 158, 11, 0.25);
+        color: #fbbf24;
+      }
+      50% {
+        background-color: #f59e0b;
+        color: #0b1120;
+      }
+    }
+
+    .milestone.imminent {
+      opacity: 1;
+      animation: imminentBlink 1.8s ease-in-out infinite;
+    }
+
+    .milestone.imminent .milestone-time {
+      color: var(--accent);
+    }
+
+    .milestone.imminent .countdown {
+      animation: imminentBadgeBlink 1.8s ease-in-out infinite;
+      border-color: rgba(245, 158, 11, 0.45);
+      font-weight: 800;
+    }
+
+    /* פס התקדמות של הזמן שנותר בכרטיס הפעיל */
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      display: none;
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .progress-track {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .milestone.upcoming .progress-track,
+    .milestone.imminent .progress-track {
+      display: block;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+      transition: width 0.25s linear, background-color 0.2s ease;
+    }
+
+    .milestone.imminent .progress-fill {
+      background: #ef4444;
+    }
+
+    .milestone-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .milestone-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .milestone-name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .milestone.neitz .milestone-name {
+      font-size: 1.7rem;
+      color: var(--accent);
+    }
+
+    .status-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      direction: rtl;
+      white-space: nowrap;
+    }
+
+    .status-tag.next {
+      background: var(--accent);
+      color: #0b1120;
+    }
+
+    .status-tag.done {
+      background: var(--surface-elevated);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    .milestone-offset {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .milestone-times {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      direction: ltr;
+      flex-shrink: 0;
+    }
+
+    .milestone-time {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .milestone.neitz .milestone-time {
+      font-size: 1.8rem;
+      color: var(--accent);
+    }
+
+    .countdown {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      min-height: 22px;
+      display: inline-flex;
+      align-items: center;
+      direction: rtl;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- כותרת ראשית וכפתורי בקרה -->
+    <header class="header">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>לוח זמנים למניין נץ - בית שמש</h1>
+          <div class="subtitle">מיועד לחזן • פועל ללא חיבור לאינטרנט</div>
+        </div>
+        <div class="top-actions">
+          <!-- כפתור מצב בדיקה לסימולציה של השעון -->
+          <button id="testModeBtn" class="icon-btn" type="button" title="מצב בדיקה" aria-pressed="false">
+            <span id="testModeLabel">בדיקה</span>
+          </button>
+          <!-- כפתור מצב כהה / בהיר -->
+          <button id="themeBtn" class="icon-btn" type="button" title="החלף מצב תצוגה" aria-label="החלף מצב תצוגה">
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel">מצב בהיר</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- בחירת תאריך וניווט בין ימים -->
+      <div class="date-bar" role="group" aria-label="בחירת תאריך">
+        <button id="prevDayBtn" class="nav-btn" type="button" aria-label="יום קודם">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="date-select-wrap">
+          <select id="dateSelect" class="date-select" aria-label="בחר תאריך לוח זמנים"></select>
+          <svg class="date-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+
+        <button id="todayBtn" class="today-btn" type="button">היום</button>
+
+        <button id="nextDayBtn" class="nav-btn" type="button" aria-label="יום הבא">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- הודעה כאשר התאריך של היום אינו ברשימה -->
+      <div id="fallbackBanner" class="fallback-banner" role="status">
+        <span id="fallbackText">התאריך של היום אינו נמצא בטבלה השמורה. מוצג התאריך הזמין.</span>
+      </div>
+    </header>
+
+    <!-- שעון חי בולט -->
+    <section class="clock-card" aria-label="השעה הנוכחית">
+      <div class="clock-label">השעה הנוכחית • בית שמש</div>
+      <div class="clock-display tabular" id="liveClock">
+        <span class="clock-hm" id="clockHM">--:--</span>
+        <span class="clock-sec-wrap">
+          <span class="clock-colon">:</span>
+          <span class="clock-sec" id="clockSec">--</span>
+        </span>
+      </div>
+      <div class="clock-sub">
+        <span id="todayStatus"></span>
+        <span id="nextSummaryPill" class="next-pill" style="display:none;"></span>
+      </div>
+    </section>
+
+    <!-- כותרת רשימת הזמנים -->
+    <div class="schedule-header">
+      <span class="schedule-title">זמני התפילה</span>
+      <button id="orderBtn" class="mini-toggle" type="button">
+        <span id="orderLabel">סדר: ברכות ← נץ</span>
+      </button>
+    </div>
+
+    <!-- כרטיסי זמני התפילה -->
+    <section id="scheduleList" class="schedule-list" aria-label="זמני מניין נץ"></section>
+
+    <!-- תחתית -->
+    <footer class="footer">
+      פועל ללא חיבור לאינטרנט • מותאם למכשיר נייד<br>
+      כל הזמנים מחושבים באופן מדויק לפי שעת הנץ היומית
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // טבלת זמני הנץ המדויקים - בית שמש
+      // חישוב שנה דינמי לטווח דצמבר–ינואר לפי התאריך הנוכחי
+      // =====================================================================
+      const nowForYear = new Date();
+      const baseYear = nowForYear.getMonth() === 0
+        ? nowForYear.getFullYear() - 1
+        : nowForYear.getFullYear();
+
+      const RAW_NEITZ_DATA = [
+        { month: 12, day: 20, neitz: '06:35:45' },
+        { month: 12, day: 21, neitz: '06:36:30' },
+        { month: 12, day: 22, neitz: '06:37:00' },
+        { month: 12, day: 23, neitz: '06:37:15' },
+        { month: 12, day: 24, neitz: '06:37:45' },
+        { month: 12, day: 25, neitz: '06:38:15' },
+        { month: 12, day: 26, neitz: '06:38:45' },
+        { month: 12, day: 27, neitz: '06:39:00' },
+        { month: 12, day: 28, neitz: '06:39:30' },
+        { month: 12, day: 29, neitz: '06:39:45' },
+        { month: 12, day: 30, neitz: '06:40:15' },
+        { month: 12, day: 31, neitz: '06:40:30' },
+        { month: 1,  day: 1,  neitz: '06:40:45' },
+        { month: 1,  day: 2,  neitz: '06:41:00' },
+        { month: 1,  day: 3,  neitz: '06:41:15' },
+        { month: 1,  day: 4,  neitz: '06:41:30' },
+        { month: 1,  day: 5,  neitz: '06:41:30' },
+        { month: 1,  day: 6,  neitz: '06:41:30' },
+        { month: 1,  day: 7,  neitz: '06:41:45' },
+        { month: 1,  day: 8,  neitz: '06:41:30' }
+      ];
+
+      const NEITZ_DATA = RAW_NEITZ_DATA.map(function (entry) {
+        const year = entry.month === 12 ? baseYear : baseYear + 1;
+        const m = entry.month < 10 ? '0' + entry.month : String(entry.month);
+        const d = entry.day < 10 ? '0' + entry.day : String(entry.day);
+        return { date: year + '-' + m + '-' + d, neitz: entry.neitz };
+      });
+
+      // =====================================================================
+      // אבני דרך ביחס לשעת הנץ (בשניות)
+      // =====================================================================
+      const MILESTONES = [
+        { id: 'berachot', label: 'ברכות', offsetSec: -1920, note: '10 דקות לפני פסוקי דזמרא', isNeitz: false },
+        { id: 'pesukei',  label: 'פסוקי דזמרא', offsetSec: -1320, note: '13 דקות לפני ישתבח', isNeitz: false },
+        { id: 'yishtabach', label: 'ישתבח', offsetSec: -540, note: '4 דקות לפני שמע', isNeitz: false },
+        { id: 'shema',    label: 'שמע', offsetSec: -300, note: '2 דקות ו-45 שניות לפני אמת', isNeitz: false },
+        { id: 'emet',     label: 'אמת', offsetSec: -135, note: '2 דקות ו-15 שניות לפני הנץ', isNeitz: false },
+        { id: 'neitz',    label: 'נץ', offsetSec: 0, note: 'זמן הנץ המדויק', isNeitz: true }
+      ];
+
+      // =====================================================================
+      // מצב האפליקציה והפניות לאלמנטים בדף
+      // =====================================================================
+      const state = {
+        selectedIndex: 0,
+        theme: 'dark',
+        reverseOrder: false,
+        testMode: false,
+        testOffsetMs: 0
+      };
+
+      let toastTimer = null;
+
+      const clockHM = document.getElementById('clockHM');
+      const clockSec = document.getElementById('clockSec');
+      const todayStatus = document.getElementById('todayStatus');
+      const nextSummaryPill = document.getElementById('nextSummaryPill');
+      const scheduleList = document.getElementById('scheduleList');
+      const dateSelect = document.getElementById('dateSelect');
+      const prevDayBtn = document.getElementById('prevDayBtn');
+      const nextDayBtn = document.getElementById('nextDayBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const fallbackBanner = document.getElementById('fallbackBanner');
+      const fallbackText = document.getElementById('fallbackText');
+      const testModeBtn = document.getElementById('testModeBtn');
+      const testModeLabel = document.getElementById('testModeLabel');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIconSun = document.getElementById('themeIconSun');
+      const themeIconMoon = document.getElementById('themeIconMoon');
+      const themeLabel = document.getElementById('themeLabel');
+      const orderBtn = document.getElementById('orderBtn');
+      const orderLabel = document.getElementById('orderLabel');
+      const toastEl = document.getElementById('toast');
+
+      // =====================================================================
+      // פונקציות עזר ושמירת העדפות
+      // =====================================================================
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function getLocalISODate(date) {
+        return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+      }
+
+      function parseTimeToSeconds(timeStr) {
+        const parts = timeStr.split(':').map(Number);
+        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+
+      function formatSecondsToClock(totalSec) {
+        const wrapped = ((totalSec % 86400) + 86400) % 86400;
+        const h = Math.floor(wrapped / 3600);
+        const m = Math.floor((wrapped % 3600) / 60);
+        const s = wrapped % 60;
+        return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+      }
+
+      function formatCountdown(diffSec) {
+        const total = Math.max(0, Math.floor(diffSec));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) {
+          return h + ':' + pad2(m) + ':' + pad2(s);
+        }
+        return pad2(m) + ':' + pad2(s);
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function loadPreferences() {
+        try {
+          const savedTheme = localStorage.getItem('neitz_theme');
+          if (savedTheme === 'light' || savedTheme === 'dark') {
+            state.theme = savedTheme;
+          }
+          const savedReverse = localStorage.getItem('neitz_reverse');
+          if (savedReverse !== null) {
+            state.reverseOrder = savedReverse === 'true';
+          }
+        } catch (e) {
+          // התעלם משגיאות אחסון מקומי
+        }
+      }
+
+      function savePreference(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch (e) {
+          // התעלם משגיאות אחסון מקומי
+        }
+      }
+
+      function pickInitialDateIndex() {
+        const todayISO = getLocalISODate(new Date());
+        const exactIdx = NEITZ_DATA.findIndex(function (entry) {
+          return entry.date === todayISO;
+        });
+        if (exactIdx !== -1) {
+          return { index: exactIdx, isExact: true };
+        }
+        return { index: 0, isExact: false };
+      }
+
+      function parseDateISO(iso) {
+        const parts = iso.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      const hebrewDateFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {
+        day: 'numeric',
+        month: 'long'
+      });
+
+      function formatEnglishGregorian(iso) {
+        const d = parseDateISO(iso);
+        const monthsEn = [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        return monthsEn[d.getMonth()] + ' ' + d.getDate();
+      }
+
+      function formatHebrewWeekday(iso) {
+        const d = parseDateISO(iso);
+        const days = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
+        return days[d.getDay()];
+      }
+
+      function formatHebrewCalendarDate(iso) {
+        try {
+          return hebrewDateFormatter.format(parseDateISO(iso));
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function formatFullDateOption(iso) {
+        const eng = '\u2066' + formatEnglishGregorian(iso) + '\u2069';
+        const weekday = formatHebrewWeekday(iso);
+        const heb = formatHebrewCalendarDate(iso);
+        return heb ? eng + ' — ' + weekday + ' — ' + heb : eng + ' — ' + weekday;
+      }
+
+      function renderClockDateLine(el, iso, prefix) {
+        el.innerHTML = '';
+        if (prefix) {
+          el.appendChild(document.createTextNode(prefix));
+        }
+        const engSpan = document.createElement('span');
+        engSpan.className = 'bidi-ltr';
+        engSpan.setAttribute('dir', 'ltr');
+        engSpan.textContent = formatEnglishGregorian(iso);
+        el.appendChild(engSpan);
+
+        const weekday = formatHebrewWeekday(iso);
+        const heb = formatHebrewCalendarDate(iso);
+        const rest = heb ? ' • ' + weekday + ' • ' + heb : ' • ' + weekday;
+        el.appendChild(document.createTextNode(rest));
+      }
+
+      function formatHebrewDateShort(iso) {
+        return formatFullDateOption(iso);
+      }
+
+      function formatHebrewDateFull(iso) {
+        return formatFullDateOption(iso);
+      }
+      function populateDateSelect() {
+        const todayISO = getLocalISODate(new Date());
+        dateSelect.innerHTML = '';
+        NEITZ_DATA.forEach(function (entry, idx) {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          const isToday = entry.date === todayISO;
+          opt.textContent = formatFullDateOption(entry.date) + (isToday ? ' (היום)' : '');
+          dateSelect.appendChild(opt);
+        });
+      }
+
+      function updateDateControls() {
+        dateSelect.value = String(state.selectedIndex);
+        prevDayBtn.disabled = state.selectedIndex <= 0;
+        nextDayBtn.disabled = state.selectedIndex >= NEITZ_DATA.length - 1;
+
+        const todayISO = getLocalISODate(new Date());
+        const selectedISO = NEITZ_DATA[state.selectedIndex].date;
+        const inList = NEITZ_DATA.some(function (item) { return item.date === todayISO; });
+
+        if (!inList) {
+          fallbackBanner.classList.add('show');
+          fallbackText.textContent = 'מציג תאריך אחר (' + formatFullDateOption(selectedISO) + ')';
+        } else {
+          fallbackBanner.classList.remove('show');
+        }
+
+        if (selectedISO === todayISO) {
+          renderClockDateLine(todayStatus, todayISO, '');
+        } else {
+          renderClockDateLine(todayStatus, selectedISO, 'מציג תאריך אחר: ');
+        }
+      }
+
+      // =====================================================================
+      // רינדור רשימת הזמנים
+      // =====================================================================
+      function renderScheduleStructure() {
+        const entry = NEITZ_DATA[state.selectedIndex];
+        const neitzSec = parseTimeToSeconds(entry.neitz);
+        const ordered = state.reverseOrder ? MILESTONES.slice().reverse() : MILESTONES;
+
+        scheduleList.innerHTML = '';
+        ordered.forEach(function (m) {
+          const targetSec = neitzSec + m.offsetSec;
+          const card = document.createElement('article');
+          card.className = 'milestone' + (m.isNeitz ? ' neitz' : '');
+          card.dataset.id = m.id;
+          card.dataset.targetSec = String(targetSec);
+          // שמירת אורך המקטע לצורך חישוב אחוז הפס שנותר
+          const chronologicalIdx = MILESTONES.findIndex(function (x) { return x.id === m.id; });
+          const prevOffsetSec = chronologicalIdx > 0 ? MILESTONES[chronologicalIdx - 1].offsetSec : m.offsetSec - 600;
+          card.dataset.durationSec = String(m.offsetSec - prevOffsetSec);
+
+          const info = document.createElement('div');
+          info.className = 'milestone-info';
+
+          const nameRow = document.createElement('div');
+          nameRow.className = 'milestone-name-row';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'milestone-name';
+          nameEl.textContent = m.label;
+
+          const statusTag = document.createElement('span');
+          statusTag.className = 'status-tag';
+          statusTag.style.display = 'none';
+
+          nameRow.appendChild(nameEl);
+          nameRow.appendChild(statusTag);
+
+          info.appendChild(nameRow);
+
+          const times = document.createElement('div');
+          times.className = 'milestone-times';
+
+          const timeEl = document.createElement('div');
+          timeEl.className = 'milestone-time tabular';
+          timeEl.textContent = formatSecondsToClock(targetSec);
+
+          const cdEl = document.createElement('div');
+          cdEl.className = 'countdown tabular';
+          cdEl.style.display = 'none';
+
+          times.appendChild(timeEl);
+          times.appendChild(cdEl);
+
+          const progressTrack = document.createElement('div');
+          progressTrack.className = 'progress-track';
+          const progressFill = document.createElement('div');
+          progressFill.className = 'progress-fill';
+          progressTrack.appendChild(progressFill);
+
+          card.appendChild(info);
+          card.appendChild(times);
+          card.appendChild(progressTrack);
+          scheduleList.appendChild(card);
+        });
+
+        orderLabel.textContent = state.reverseOrder ? 'סדר: נץ ← ברכות' : 'סדר: ברכות ← נץ';
+      }
+
+      // =====================================================================
+      // עדכון חי כל שניה
+      // =====================================================================
+      function tick() {
+        const now = new Date(Date.now() + (state.testMode ? state.testOffsetMs : 0));
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+        const nowSec = hours * 3600 + minutes * 60 + seconds;
+
+        clockHM.textContent = pad2(hours) + ':' + pad2(minutes);
+        clockSec.textContent = pad2(seconds);
+
+        const todayISO = getLocalISODate(now);
+        const selectedISO = NEITZ_DATA[state.selectedIndex].date;
+        const isViewingToday = state.testMode || todayISO === selectedISO;
+
+        const cards = scheduleList.querySelectorAll('.milestone');
+        let nextCard = null;
+        let minDiff = Infinity;
+
+        if (isViewingToday) {
+          cards.forEach(function (card) {
+            const targetSec = Number(card.dataset.targetSec);
+            const diff = targetSec - nowSec;
+            if (diff > 0 && diff < minDiff) {
+              minDiff = diff;
+              nextCard = card;
+            }
+          });
+        }
+
+        cards.forEach(function (card) {
+          const targetSec = Number(card.dataset.targetSec);
+          const durationSec = Number(card.dataset.durationSec) || 600;
+          const diff = targetSec - nowSec;
+          const statusTag = card.querySelector('.status-tag');
+          const cdEl = card.querySelector('.countdown');
+          const progressFill = card.querySelector('.progress-fill');
+
+          card.classList.remove('passed', 'upcoming', 'imminent');
+          statusTag.style.display = 'none';
+          cdEl.style.display = 'none';
+          if (progressFill) progressFill.style.width = '0%';
+
+          if (!isViewingToday) return;
+
+          if (diff <= 0) {
+            card.classList.add('passed');
+            statusTag.textContent = 'עבר';
+            statusTag.className = 'status-tag done';
+            statusTag.style.display = 'inline-block';
+          } else if (diff <= 10) {
+            card.classList.add('imminent');
+            statusTag.textContent = 'עכשיו';
+            statusTag.className = 'status-tag next';
+            statusTag.style.display = 'inline-block';
+            cdEl.textContent = 'בעוד ' + formatCountdown(diff);
+            cdEl.style.display = 'inline-flex';
+            if (progressFill) {
+              const pct = Math.max(0, Math.min(100, (diff / durationSec) * 100));
+              progressFill.style.width = pct.toFixed(2) + '%';
+            }
+          } else if (card === nextCard) {
+            card.classList.add('upcoming');
+            statusTag.textContent = 'הבא';
+            statusTag.className = 'status-tag next';
+            statusTag.style.display = 'inline-block';
+            cdEl.textContent = 'בעוד ' + formatCountdown(diff);
+            cdEl.style.display = 'inline-flex';
+            if (progressFill) {
+              const pct = Math.max(0, Math.min(100, (diff / durationSec) * 100));
+              progressFill.style.width = pct.toFixed(2) + '%';
+            }
+          }
+        });
+
+        if (isViewingToday && nextCard) {
+          const name = nextCard.querySelector('.milestone-name').textContent;
+          nextSummaryPill.textContent = 'הבא: ' + name + ' בעוד ' + formatCountdown(minDiff);
+          nextSummaryPill.style.display = 'inline-flex';
+        } else if (isViewingToday && !nextCard) {
+          nextSummaryPill.textContent = 'זמן הנץ להיום עבר';
+          nextSummaryPill.style.display = 'inline-flex';
+        } else {
+          nextSummaryPill.style.display = 'none';
+        }
+      }
+
+      // =====================================================================
+      // כפתורי שליטה: תצוגה, סדר ותאריכים
+      // =====================================================================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        if (state.theme === 'dark') {
+          themeIconSun.style.display = 'block';
+          themeIconMoon.style.display = 'none';
+          themeLabel.textContent = 'מצב בהיר';
+        } else {
+          themeIconSun.style.display = 'none';
+          themeIconMoon.style.display = 'block';
+          themeLabel.textContent = 'מצב כהה';
+        }
+      }
+
+      themeBtn.addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        savePreference('neitz_theme', state.theme);
+        applyTheme();
+      });
+
+      orderBtn.addEventListener('click', function () {
+        state.reverseOrder = !state.reverseOrder;
+        savePreference('neitz_reverse', state.reverseOrder);
+        renderScheduleStructure();
+        tick();
+      });
+
+      prevDayBtn.addEventListener('click', function () {
+        if (state.selectedIndex > 0) {
+          state.selectedIndex -= 1;
+          updateDateControls();
+          renderScheduleStructure();
+          tick();
+        }
+      });
+
+      nextDayBtn.addEventListener('click', function () {
+        if (state.selectedIndex < NEITZ_DATA.length - 1) {
+          state.selectedIndex += 1;
+          updateDateControls();
+          renderScheduleStructure();
+          tick();
+        }
+      });
+
+      todayBtn.addEventListener('click', function () {
+        const initial = pickInitialDateIndex();
+        state.selectedIndex = initial.index;
+        updateDateControls();
+        renderScheduleStructure();
+        tick();
+        if (!initial.isExact) {
+          showToast('היום אינו בטבלה — מוצג התאריך הראשון');
+        }
+      });
+
+      dateSelect.addEventListener('change', function () {
+        state.selectedIndex = Number(dateSelect.value);
+        updateDateControls();
+        renderScheduleStructure();
+        tick();
+      });
+
+      testModeBtn.addEventListener('click', function () {
+        state.testMode = !state.testMode;
+        if (state.testMode) {
+          const entry = NEITZ_DATA[state.selectedIndex];
+          const neitzSec = parseTimeToSeconds(entry.neitz);
+          const targetShemaSec = neitzSec - 300;
+          const simStartSec = targetShemaSec - 15;
+          const d = parseDateISO(entry.date);
+          d.setHours(
+            Math.floor(simStartSec / 3600),
+            Math.floor((simStartSec % 3600) / 60),
+            simStartSec % 60,
+            0
+          );
+          state.testOffsetMs = d.getTime() - Date.now();
+          testModeBtn.classList.add('active');
+          testModeBtn.setAttribute('aria-pressed', 'true');
+          testModeLabel.textContent = 'צא מבדיקה';
+          showToast('מצב בדיקה: 15 שניות לפני שמע');
+        } else {
+          state.testOffsetMs = 0;
+          testModeBtn.classList.remove('active');
+          testModeBtn.setAttribute('aria-pressed', 'false');
+          testModeLabel.textContent = 'בדיקה';
+          showToast('חזרה לשעה האמיתית');
+        }
+        tick();
+      });
+
+      // =====================================================================
+      // אתחול
+      // =====================================================================
+      function init() {
+        loadPreferences();
+        applyTheme();
+        populateDateSelect();
+
+        const initial = pickInitialDateIndex();
+        state.selectedIndex = initial.index;
+        updateDateControls();
+        renderScheduleStructure();
+        tick();
+
+        setInterval(tick, 250);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
